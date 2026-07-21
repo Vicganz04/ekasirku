@@ -2,19 +2,16 @@
     session_start();
     require ("globalvar.php");
 
-    $host = "localhost" ;
-    $user = "root" ;
-    $pass = "" ;
-    $debe = "db_toko" ;
+    $host = "sql300.infinityfree.com" ;
+    $user = "if0_42100125" ;
+    $pass = "5hVDqKBXZ7" ;
+    $debe = "if0_42100125_db_toko" ;
 
     $koneksi = mysqli_connect($host,$user,$pass,$debe) ;
 
     if (!$koneksi){
         echo 'KONEKSI GAGAL' ;
-    } else {
-        // echo 'KONEKSI BERHASIL' ;
     }
-
     function query($sql){
         global $koneksi ;
 

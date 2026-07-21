@@ -1,6 +1,20 @@
 <?php
-    require './conf/init.php';
+    // Menampilkan error jika ada masalah sistem (opsional saat debugging)
+    ini_set('display_errors', 1);
+    ini_set('display_startup_errors', 1);
+    error_reporting(E_ALL);
+
+    // Pemanggilan path yang aman di server hosting/Linux
+    require_once __DIR__ . '/conf/init.php';
+    
+    // Cek status login
     cek();
+
+    // Jika pengguna belum login atau session user kosong, arahkan ke halaman login
+    if (!isset($_SESSION['user']) || !isset($_SESSION['user']['id_bisnis'])) {
+        header("Location: pages/login.php");
+        exit();
+    }
 
     // Ambil ID Bisnis dari sesi pengguna
     $id_bisnis = $_SESSION['user']['id_bisnis'];
@@ -9,7 +23,7 @@
     $sql_bisnis = "SELECT nama_bisnis FROM bisnis WHERE id_bisnis = {$id_bisnis}";
     $res_bisnis = query($sql_bisnis);
     $bisnis = mysqli_fetch_assoc($res_bisnis);
-    $nama_bisnis = $bisnis['nama_bisnis'];  // Nama bisnis yang login
+    $nama_bisnis = $bisnis['nama_bisnis'] ?? 'Toko';  // Nama bisnis yang login
 
     $tahun = date('Y');
     $bulan = date('m');
@@ -88,7 +102,7 @@
             <div class="container-fluid d-flex flex-column p-0">
                 <a class="navbar-brand d-flex justify-content-center align-items-center sidebar-brand m-0" href="#">
                     <div class="sidebar-brand-icon rotate-n-15"><i class="fas fa-laugh-wink"></i></div>
-                    <div class="sidebar-brand-text mx-3"><span><?= $nama_bisnis ?> </span></div>
+                    <div class="sidebar-brand-text mx-3"><span><?= htmlspecialchars($nama_bisnis) ?> </span></div>
                 </a>
                 <hr class="sidebar-divider my-0">
                 <ul class="nav navbar-nav text-light" id="accordionSidebar">
@@ -97,7 +111,6 @@
                     <li class="nav-item" role="presentation"><a class="nav-link" href="pages/penjualan.php"><i class="icon-basket" style="font-size: 20px;"></i><span style="margin-left: 10px;font-size: 18px;">Penjualan</span></a></li>
                     <li class="nav-item" role="presentation"><a class="nav-link" href="pages/laporan.php"><i class="icon-list" style="font-size: 20px;"></i><span style="font-size: 18px;margin-left: 10px;">Laporan</span></a></li>
                     <li class="nav-item" role="presentation"><a class="nav-link" href="pages/about.php"><i class="icon-info" style="font-size: 20px;"></i><span style="font-size: 18px;margin-left: 10px;">Tentang KasirKu</span></a></li>
-                    <li class="nav-item" role="presentation"></li>
                 </ul>
                 <div class="text-center d-none d-md-inline">
                     <div class="row">
@@ -112,7 +125,7 @@
                 <nav class="navbar navbar-light navbar-expand bg-white shadow mb-4 topbar static-top"></nav>
                 <div class="container-fluid">
                     <div class="d-sm-flex justify-content-between align-items-center mb-4">
-                        <h3 class="text-dark mb-0">Dashboard - <?= $nama_bisnis ?></h3>
+                        <h3 class="text-dark mb-0">Dashboard - <?= htmlspecialchars($nama_bisnis) ?></h3>
                     </div>
                     <!-- Start: Chart -->
                     <div class="row">
@@ -134,7 +147,7 @@
                                     <div class="row align-items-center no-gutters">
                                         <div class="col mr-2">
                                             <div class="text-uppercase text-primary font-weight-bold text-xs mb-1"><span>Jumlah produk</span></div>
-                                            <div class="text-dark font-weight-bold h5 mb-0"><span><?= $row['totalbarang']?> Produk</span></div>
+                                            <div class="text-dark font-weight-bold h5 mb-0"><span><?= $row['totalbarang'] ?? 0 ?> Produk</span></div>
                                         </div>
                                         <div class="col-auto"><i class="fas fa-calendar fa-2x text-gray-300"></i></div>
                                     </div>
@@ -145,7 +158,7 @@
                                     <div class="row align-items-center no-gutters">
                                         <div class="col mr-2">
                                             <div class="text-uppercase text-success font-weight-bold text-xs mb-1"><span>Omset hari ini</span></div>
-                                            <div class="text-dark font-weight-bold h5 mb-0"><span><?= number_format($row['hari'], 2) ?></span></div>
+                                            <div class="text-dark font-weight-bold h5 mb-0"><span>Rp <?= number_format($row['hari'] ?? 0, 2) ?></span></div>
                                         </div>
                                         <div class="col-auto"><i class="fas fa-dollar-sign fa-2x text-gray-300"></i></div>
                                     </div>
@@ -157,7 +170,7 @@
                                         <div class="col mr-2">
                                             <div class="text-uppercase text-info font-weight-bold text-xs mb-1"><span>Omset Bulan ini</span></div>
                                             <div class="row no-gutters align-items-center">
-                                                <div class="col"><span><?= number_format($row['bulan'], 2) ?></span></div>
+                                                <div class="col"><span>Rp <?= number_format($row['bulan'] ?? 0, 2) ?></span></div>
                                             </div>
                                         </div>
                                         <div class="col-auto"><i class="fas fa-clipboard-list fa-2x text-gray-300"></i></div>
@@ -188,18 +201,18 @@
                 datasets: [{
                     label: "Omset",
                     data: [
-                        <?= $row['Jan'] ?>,
-                        <?= $row['Feb'] ?>,
-                        <?= $row['Mar'] ?>,
-                        <?= $row['Apr'] ?>,
-                        <?= $row['May'] ?>,
-                        <?= $row['Jun'] ?>,
-                        <?= $row['Jul'] ?>,
-                        <?= $row['Aug'] ?>,
-                        <?= $row['Sep'] ?>,
-                        <?= $row['Okt'] ?>,
-                        <?= $row['Nov'] ?>,
-                        <?= $row['Des'] ?>
+                        <?= $row['Jan'] ?? 0 ?>,
+                        <?= $row['Feb'] ?? 0 ?>,
+                        <?= $row['Mar'] ?? 0 ?>,
+                        <?= $row['Apr'] ?? 0 ?>,
+                        <?= $row['May'] ?? 0 ?>,
+                        <?= $row['Jun'] ?? 0 ?>,
+                        <?= $row['Jul'] ?? 0 ?>,
+                        <?= $row['Aug'] ?? 0 ?>,
+                        <?= $row['Sep'] ?? 0 ?>,
+                        <?= $row['Okt'] ?? 0 ?>,
+                        <?= $row['Nov'] ?? 0 ?>,
+                        <?= $row['Des'] ?? 0 ?>
                     ],
                     backgroundColor: "rgba(78, 115, 223, 0.05)",
                     borderColor: "rgba(78, 115, 223, 1)",
@@ -236,7 +249,7 @@
             }
         });
     </script>
-    <script src="../assets/js/script.min.js?h=b86d882c5039df370319ea6ca19e5689"></script>
+    <script src="assets/js/script.min.js?h=b86d882c5039df370319ea6ca19e5689"></script>
 </body>
 
 </html>

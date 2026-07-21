@@ -21,17 +21,6 @@ SET time_zone = "+00:00";
 -- Database: `db_toko`
 --
 
-DELIMITER $$
---
--- Prosedur
---
-CREATE DEFINER=`` PROCEDURE `sto_tambahProduk` (IN `pronama` VARCHAR(200), IN `proharga` FLOAT, IN `projumlah` BIGINT, IN `id_bisnis` INT)   BEGIN
-    INSERT INTO produk (pronama, proharga, projumlah, id_bisnis) 
-    VALUES (pronama, proharga, projumlah, id_bisnis);
-END$$
-
-DELIMITER ;
-
 -- --------------------------------------------------------
 
 --
